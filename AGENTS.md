@@ -24,3 +24,9 @@ Research and documentation-only corrections can proceed directly.
 Both [localized text](openspec/specs/localized-text/spec.md) and
 [iterator streaming](openspec/specs/iterator-streaming/spec.md) have baselines.
 Keep their regression tests aligned with the scenarios.
+
+## Commit messages
+
+Follow the [Conventional Commits guidance](README.md#commit-messages) for
+every new commit. Use `type(scope): description` or `type: description`
+when no scope fits. Use `docs` for documentation changes.
