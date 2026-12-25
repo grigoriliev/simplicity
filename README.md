@@ -38,6 +38,38 @@ StreamUtils.stream(java.util.List.of("b", "a").iterator()).forEachOrdered(System
 JAVA
 ```
 
+## Bundles in named modules
+
+The public `I18n()` constructor keeps standard lookup from Simplicity. Use it
+for classpath bundles or resources already accessible to that lookup.
+`ResourceBundle.getBundle` checks the caller's access. Selecting the target
+module alone cannot grant access to its closed packages.
+
+For properties owned by a named module, create the callback in that module.
+With the usual `requires eu.ideya.simplicity;`, the resource package can
+stay closed and unexported.
+
+```java
+import eu.ideya.simplicity.I18n;
+import java.util.ResourceBundle;
+
+final class ApplicationText extends I18n {
+    ApplicationText() {
+        super(ResourceBundle::getBundle);
+        setLabelsBundle("example.internal.Labels");
+    }
+}
+```
+
+To name the owner explicitly, replace the super call with
+`super((name, locale) -> ResourceBundle.getBundle(name, locale, ApplicationText.class.getModule()));`
+
+Existing overrides of `getBundle(String, Locale)` still take precedence.
+Replace a simple local override with the constructor call or retain a custom
+override and delegate selected names to `super.getBundle`. For several
+owners, route names to lookup operations provided by each owner. A callback
+cannot grant access to another module's closed resources.
+
 ## Publishing
 
 The [POM](pom.xml) records a historical deploy command under
@@ -69,3 +101,14 @@ fits, omit the parentheses, as in `chore: clean up project files`.
 | Refactoring | `refactor(i18n): simplify bundle lookup` |
 | Build or dependencies | `build(maven): update compiler plugin` |
 | Maintenance | `chore(openspec): archive completed change` |
+
+## Packaged bundle checks
+
+After packaging, run the standalone checks from the repository root with
+both JDK homes. The script uses each compiler with each runtime on the
+classpath and module path. It generates two copies of the same consumer
+template with distinct packages and a driver that exercises both owners.
+
+```sh
+sh integration/bundles/verify.sh target/simplicity-0.1.0-SNAPSHOT.jar "$JDK11_HOME" "$JDK17_HOME"
+```

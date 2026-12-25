@@ -33,8 +33,15 @@ name and a resolved bundle. A non-null bundle setter resolves immediately.
 The first locale read selects en_US through the same setter used for
 explicit changes. Configuring a bundle before that first read can therefore
 invoke the protected lookup twice. Subclasses can override
-`getBundle(String, Locale)`. Its default delegates to ResourceBundle,
-so fallback can depend on the JVM default locale.
+`getBundle(String, Locale)`. The hook delegates to a final
+per-instance BiFunction. Public construction keeps the caller-sensitive
+ResourceBundle lookup in Simplicity, including JVM default locale fallback.
+The protected constructor lets subclasses supply ResourceBundle::getBundle
+or an explicit module-local lambda (see [examples](README.md#bundles-in-named-modules)).
+Specifying a target module from Simplicity alone cannot access closed
+properties. Each owner must supply its own accessible lookup operation.
+Custom resolvers control fallback and may capture mutable state. Existing
+overrides can retain their policy or call super to use the chosen resolver.
 
 Plain getters return the stored string. The varargs overload treats its
 first parameter as a **key**, then applies the retrieved pattern to a fresh
@@ -87,7 +94,7 @@ Recheck with `git log --all --stat` and `git show 0f0570d`.
 - **VERIFIED, coverage** — [I18nTest](src/test/java/eu/ideya/simplicity/I18nTest.java)
   covers the eight localized text scenarios. [StreamUtilsTest](src/test/java/eu/ideya/simplicity/util/StreamUtilsTest.java)
   covers the eight [iterator streaming scenarios](openspec/specs/iterator-streaming/spec.md).
-  Subclass behavior and module exports remain untested. There is
+  Additional tests cover subclass dispatch and resolver behavior. There is
   no CI, coverage gate or static analysis configuration.
 - **VERIFIED, build** — UTF-8, production release 11, test release 17, Compiler 3.16.0,
   Enforcer 3.7.0 without bound rules, Javadoc 3.12.0 and Site 3.22.0.

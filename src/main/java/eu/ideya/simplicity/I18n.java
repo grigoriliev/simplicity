@@ -18,15 +18,21 @@ package eu.ideya.simplicity;
 
 import java.text.MessageFormat;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.function.BiFunction;
 
 
 /**
  * This class provides methods for managing the locale-specific
  * data of a particular UI application or library.
+ * A subclass with encapsulated properties in a named module can call
+ * {@code super(ResourceBundle::getBundle)} in that module so that the
+ * caller-sensitive lookup runs with the resource owner's access.
  * @author Grigor Iliev
  */
 public class I18n {
+	private final BiFunction<String, Locale, ResourceBundle> bundleResolver;
 	private Locale currentLocale = null;
 	
 	private ResourceBundle buttonLabels;	// buttons labels
@@ -44,12 +50,34 @@ public class I18n {
 	private String messagesBundle;
 	
 	
-	/** Creates a new instance of <code>I18n</code>. */
+	/** Uses standard resource bundle lookup from the Simplicity module. */
 	public
-	I18n() { }
+	I18n() {
+		this((name, locale) -> ResourceBundle.getBundle(name, locale));
+	}
 
+	/**
+	 * Selects the resolver for the lifetime of this instance.
+	 * Lookup begins when a bundle is assigned. Unchecked exceptions propagate
+	 * to the caller of the bundle setter or locale change.
+	 * @param bundleResolver Receives the base name and current locale and
+	 * returns a non-null resource bundle.
+	 * @throws NullPointerException if the resolver is null
+	 */
+	protected
+	I18n(BiFunction<String, Locale, ResourceBundle> bundleResolver) {
+		this.bundleResolver = Objects.requireNonNull(bundleResolver, "bundleResolver");
+	}
+
+	/**
+	 * Resolves a bundle on assignment and locale changes. Overrides can
+	 * delegate to this method to use the constructor-selected resolver.
+	 * @param baseName The resource bundle base name.
+	 * @param locale The selected locale.
+	 * @return The resolved bundle.
+	 */
 	protected ResourceBundle getBundle(String baseName, Locale locale) {
-		return ResourceBundle.getBundle(baseName, locale);
+		return bundleResolver.apply(baseName, locale);
 	}
 	
 	/**
