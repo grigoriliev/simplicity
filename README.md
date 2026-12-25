@@ -14,15 +14,15 @@ for expected behavior.
 
 ## Build and try it
 
-Use Maven and a JDK with a compiler. The POM targets Java 11 source and
-bytecode. Maven 3.9.9 on Java 21 was used for onboarding. No wrapper or
+Build with Maven and JDK 17 or newer. Tests target Java 17. The published
+JAR targets Java 11 APIs and bytecode. No wrapper or
 minimum Maven version is declared. Initial builds need Maven repository
 access or a populated local cache.
 
 - Run `mvn test` for the test phase or `mvn verify` to include packaging.
   Use `mvn -Dtest=I18nTest test` for localization or
   `mvn -Dtest=StreamUtilsTest test` for iterator streaming.
-  Both use JUnit 4. Localization fixtures live under `src/test/resources`.
+  Both use JUnit Jupiter 6. Localization fixtures live under `src/test/resources`.
   They require no external services.
 - Run `mvn install` for local use by another Maven project. Named modules
   declare `requires eu.ideya.simplicity;`.

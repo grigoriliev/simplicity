@@ -89,9 +89,9 @@ Recheck with `git log --all --stat` and `git show 0f0570d`.
   covers the eight [iterator streaming scenarios](openspec/specs/iterator-streaming/spec.md).
   Subclass behavior and module exports remain untested. There is
   no CI, coverage gate or static analysis configuration.
-- **VERIFIED, build** — UTF-8, source and target 11, Compiler 3.13.0,
+- **VERIFIED, build** — UTF-8, production release 11, test release 17, Compiler 3.13.0,
   Enforcer 3.2.1 without bound rules, Javadoc 3.5.0 and Site 3.12.1.
-  Source/target alone allow accidental use of newer APIs. Java 21 warns
+  Surefire 3.5.4 runs JUnit Jupiter 6 on JDK 17 or newer. Java 21 warns
   about deprecated API use in I18n. The Javadoc overview path is absent,
   the SCM URL references master, and the publishing profile lists s01 OSSRH
   endpoints. Default lifecycle plugin versions depend on Maven. Reproducible

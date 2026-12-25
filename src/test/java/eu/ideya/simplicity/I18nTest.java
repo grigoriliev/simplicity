@@ -3,10 +3,10 @@ package eu.ideya.simplicity;
 import java.util.Locale;
 import java.util.MissingResourceException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class I18nTest {
 	private final I18n text = new I18n();
