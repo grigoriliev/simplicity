@@ -21,6 +21,6 @@ Research and documentation-only corrections can proceed directly.
 4. Use `$openspec-archive-change` to reconcile specs and archive completed
    work. Verify the resulting specs and rerun strict validation.
 
-Localization has a baseline because state, fallback and overloads interact.
-For the first streaming change, capture the affected existing behavior
-from source and consumer checks before specifying the intended difference.
+Both [localized text](openspec/specs/localized-text/spec.md) and
+[iterator streaming](openspec/specs/iterator-streaming/spec.md) have baselines.
+Keep their regression tests aligned with the scenarios.

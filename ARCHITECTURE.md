@@ -85,8 +85,9 @@ Recheck with `git log --all --stat` and `git show 0f0570d`.
   a newly stored name. Fields are unsynchronized. Avoid concurrent mutation.
   These observations are hazards, not promised failure recovery behavior.
 - **VERIFIED, coverage** — [I18nTest](src/test/java/eu/ideya/simplicity/I18nTest.java)
-  covers the eight localized text scenarios with test-only bundles. Subclass
-  behavior, module exports and iterator streaming remain untested. There is
+  covers the eight localized text scenarios. [StreamUtilsTest](src/test/java/eu/ideya/simplicity/util/StreamUtilsTest.java)
+  covers the eight [iterator streaming scenarios](openspec/specs/iterator-streaming/spec.md).
+  Subclass behavior and module exports remain untested. There is
   no CI, coverage gate or static analysis configuration.
 - **VERIFIED, build** — UTF-8, source and target 11, Compiler 3.13.0,
   Enforcer 3.2.1 without bound rules, Javadoc 3.5.0 and Site 3.12.1.

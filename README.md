@@ -8,7 +8,8 @@ Use `StreamUtils.stream(iterator)` to process the remaining elements of an
 iterator in encounter order. There is no application entry point.
 
 See [architecture and history](ARCHITECTURE.md) for API boundaries and
-limitations, and the [localized text specification](openspec/specs/localized-text/spec.md)
+limitations. See the [localized text](openspec/specs/localized-text/spec.md)
+and [iterator streaming](openspec/specs/iterator-streaming/spec.md) specifications
 for expected behavior.
 
 ## Build and try it
@@ -19,8 +20,9 @@ minimum Maven version is declared. Initial builds need Maven repository
 access or a populated local cache.
 
 - Run `mvn test` for the test phase or `mvn verify` to include packaging.
-  Run `mvn -Dtest=I18nTest test` to check the eight localized text scenarios.
-  The tests use JUnit 4 and translation bundles under `src/test/resources`.
+  Use `mvn -Dtest=I18nTest test` for localization or
+  `mvn -Dtest=StreamUtilsTest test` for iterator streaming.
+  Both use JUnit 4. Localization fixtures live under `src/test/resources`.
   They require no external services.
 - Run `mvn install` for local use by another Maven project. Named modules
   declare `requires eu.ideya.simplicity;`.
