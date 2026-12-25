@@ -1,6 +1,6 @@
 # Simplicity architecture and history
 
-Evidence at Git revision `0f0570d`. VERIFIED refers to checked source,
+History through Git revision `0f0570d`. VERIFIED refers to checked source,
 configuration or build output. DOCUMENTED identifies stated intent.
 HISTORICAL refers to commits. INFERRED identifies interpretation and
 UNKNOWN marks open questions.
@@ -18,8 +18,8 @@ the other. The public types and methods and the protected lookup hook are
 the source and binary compatibility surface. Private fields are implementation
 details even though the open module permits deep reflection.
 
-**VERIFIED** — The [POM](pom.xml) declares no project dependencies. The
-source tree contains no bundled translations, service providers, annotation
+**VERIFIED** — The [POM](pom.xml) declares only a test dependency on JUnit.
+The production tree contains no bundled translations, service providers, annotation
 processors, generated sources, native code or integration layer. There is
 no container, persistence, serialization, network or logging infrastructure.
 Log messages are text returned to the caller. No external service or
@@ -84,9 +84,10 @@ Recheck with `git log --all --stat` and `git show 0f0570d`.
   translations. A failed bundle setter can retain an earlier bundle under
   a newly stored name. Fields are unsynchronized. Avoid concurrent mutation.
   These observations are hazards, not promised failure recovery behavior.
-- **VERIFIED, high impact** — No test sources, examples in source sets,
-  CI, coverage gates or static analysis configuration exist at the baseline.
-  No automated check protects overload selection, subclass behavior or exports.
+- **VERIFIED, coverage** — [I18nTest](src/test/java/eu/ideya/simplicity/I18nTest.java)
+  covers the eight localized text scenarios with test-only bundles. Subclass
+  behavior, module exports and iterator streaming remain untested. There is
+  no CI, coverage gate or static analysis configuration.
 - **VERIFIED, build** — UTF-8, source and target 11, Compiler 3.13.0,
   Enforcer 3.2.1 without bound rules, Javadoc 3.5.0 and Site 3.12.1.
   Source/target alone allow accidental use of newer APIs. Java 21 warns

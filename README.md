@@ -19,8 +19,9 @@ minimum Maven version is declared. Initial builds need Maven repository
 access or a populated local cache.
 
 - Run `mvn test` for the test phase or `mvn verify` to include packaging.
-  There are currently no repository tests. Check changed behavior with a
-  consumer example and record the result.
+  Run `mvn -Dtest=I18nTest test` to check the eight localized text scenarios.
+  The tests use JUnit 4 and translation bundles under `src/test/resources`.
+  They require no external services.
 - Run `mvn install` for local use by another Maven project. Named modules
   declare `requires eu.ideya.simplicity;`.
 - After verification, try this in a POSIX shell with JShell on PATH.
