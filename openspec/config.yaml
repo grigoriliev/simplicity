@@ -1,0 +1,24 @@
+schema: spec-driven
+skillsScope: project
+context: |
+  Simplicity is a single JDK-only Maven library for UI localization and iterator streaming.
+  Preserve Java 11 source, bytecode and API compatibility. Keep both exports of the open
+  eu.ideya.simplicity module, public signatures and protected bundle lookup compatible.
+  Run mvn verify and exercise affected contracts directly when tests are absent.
+  See README.md for development and ARCHITECTURE.md for evidence and known limitations.
+rules:
+  proposal:
+    - Identify affected consumers, new and modified capabilities, scope and exclusions.
+  specs:
+    - Describe observable outcomes with concrete scenarios including relevant failure cases. Distinguish existing behavior from proposed changes.
+  design:
+    - Assess caller and subclass compatibility, locale state or iterator ownership where relevant. Justify dependency and module changes.
+  tasks:
+    - Include focused caller checks, Maven verification and affected documentation updates.
+operations:
+  apply:
+    guidance:
+      - Read the implementation and affected specs first. Record verification results and separate tooling failures from regressions.
+  archive:
+    guidance:
+      - Check completed tasks, reconcile spec deltas with shipped behavior, update documentation and validate strictly before and after archive.

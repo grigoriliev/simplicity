@@ -1,2 +1,51 @@
 # simplicity
 Basic Java utils and helper classes
+
+Simplicity is a small Java library for applications and libraries. It ships
+as a single Maven JAR (`eu.ideya:simplicity:0.1.0-SNAPSHOT`). Use
+`I18n` with your own resource bundles for UI text and formatted messages.
+Use `StreamUtils.stream(iterator)` to process the remaining elements of an
+iterator in encounter order. There is no application entry point.
+
+See [architecture and history](ARCHITECTURE.md) for API boundaries and
+limitations, and the [localized text specification](openspec/specs/localized-text/spec.md)
+for expected behavior.
+
+## Build and try it
+
+Use Maven and a JDK with a compiler. The POM targets Java 11 source and
+bytecode. Maven 3.9.9 on Java 21 was used for onboarding. No wrapper or
+minimum Maven version is declared. Initial builds need Maven repository
+access or a populated local cache.
+
+- Run `mvn test` for the test phase or `mvn verify` to include packaging.
+  There are currently no repository tests. Check changed behavior with a
+  consumer example and record the result.
+- Run `mvn install` for local use by another Maven project. Named modules
+  declare `requires eu.ideya.simplicity;`.
+- After verification, try this in a POSIX shell with JShell on PATH.
+
+```sh
+jshell --class-path target/simplicity-0.1.0-SNAPSHOT.jar <<'JAVA'
+import eu.ideya.simplicity.I18n;
+import eu.ideya.simplicity.util.StreamUtils;
+System.out.println(new I18n().getCurrentLocale()); // en_US
+StreamUtils.stream(java.util.List.of("b", "a").iterator()).forEachOrdered(System.out::println);
+/exit
+JAVA
+```
+
+## Publishing
+
+The [POM](pom.xml) records a historical deploy command under
+`sonatype-repo`, separate from site publication. Verify the release version,
+destination, credentials and signing procedure with the maintainer before
+deploying. No working release procedure has been confirmed.
+
+## Changing behavior
+
+Read [AGENTS.md](AGENTS.md) for the shared OpenSpec workflow. The project
+includes Codex skills. Install the CLI separately following the
+[installation guide](https://openspec.dev/docs/installation). With compatible
+Node and npm, `npx --yes @fission-ai/openspec@2.4.2 validate --all --strict`
+runs the onboarding version without adding a Java build dependency.
