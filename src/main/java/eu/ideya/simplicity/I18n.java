@@ -60,7 +60,7 @@ public class I18n {
 	 * Selects the resolver for the lifetime of this instance.
 	 * Lookup begins when a bundle is assigned. Unchecked exceptions propagate
 	 * to the caller of the bundle setter or locale change.
-	 * @param bundleResolver Receives the base name and current locale and
+	 * @param bundleResolver Receives the base name and requested locale and
 	 * returns a non-null resource bundle.
 	 * @throws NullPointerException if the resolver is null
 	 */
@@ -73,7 +73,8 @@ public class I18n {
 	 * Resolves a bundle on assignment and locale changes. Overrides can
 	 * delegate to this method to use the constructor-selected resolver.
 	 * @param baseName The resource bundle base name.
-	 * @param locale The selected locale.
+	 * @param locale The requested locale. During refresh,
+	 * {@link #getCurrentLocale()} still returns the previous locale.
 	 * @return The resolved bundle.
 	 */
 	protected ResourceBundle getBundle(String baseName, Locale locale) {
@@ -82,30 +83,33 @@ public class I18n {
 	
 	/**
 	 * Sets the current locale using the specified language and country.
+	 * If a bundle lookup throws, the previous locale and all bundles
+	 * remain in use and the exception propagates unchanged.
 	 * @param language lowercase two-letter ISO-639 code.
 	 * @param country uppercase two-letter ISO-3166 code.
 	 */
 	public void
 	setCurrentLocale(String language, String country) {
-		currentLocale = new Locale(language, country);
-		
-		if(buttonsBundle == null) buttonLabels = null;
-		else buttonLabels = getBundle(buttonsBundle, getCurrentLocale());
-		
-		if(labelsBundle == null) labels = null;
-		else labels = getBundle(labelsBundle, getCurrentLocale());
-		
-		if(menusBundle == null) menuLabels = null;
-		else menuLabels = getBundle(menusBundle, getCurrentLocale());
-		
-		if(errorsBundle == null) errors = null;
-		else errors = getBundle(errorsBundle, getCurrentLocale());
-		
-		if(messagesBundle == null) messages = null;
-		else messages = getBundle(messagesBundle, getCurrentLocale());
-		
-		if(logsBundle == null) logMessages = null;
-		else logMessages = getBundle(logsBundle, getCurrentLocale());
+		Locale locale = new Locale(language, country);
+		ResourceBundle buttons = resolve(buttonsBundle, locale);
+		ResourceBundle labels = resolve(labelsBundle, locale);
+		ResourceBundle menus = resolve(menusBundle, locale);
+		ResourceBundle errors = resolve(errorsBundle, locale);
+		ResourceBundle messages = resolve(messagesBundle, locale);
+		ResourceBundle logs = resolve(logsBundle, locale);
+
+		currentLocale = locale;
+		buttonLabels = buttons;
+		this.labels = labels;
+		menuLabels = menus;
+		this.errors = errors;
+		this.messages = messages;
+		logMessages = logs;
+	}
+
+	private ResourceBundle
+	resolve(String baseName, Locale locale) {
+		return baseName == null ? null : getBundle(baseName, locale);
 	}
 	
 	/**
@@ -118,82 +122,93 @@ public class I18n {
 		return currentLocale;
 	}
 	
+	private ResourceBundle
+	resolveAssignment(String baseName) {
+		if(baseName == null) return null;
+
+		boolean initialize = currentLocale == null;
+		Locale locale = getCurrentLocale();
+		// Preserve the extra lookup historically triggered by lazy locale selection.
+		if(initialize) getBundle(baseName, locale);
+		return getBundle(baseName, locale);
+	}
+
 	/**
 	 * Sets the resource bundle that will provide the button labels.
+	 * Passing {@code null} clears the category. If lookup throws, the
+	 * previous name and bundle (if any) remain unchanged.
 	 * @param baseName The base name of the resource bundle that will
 	 * provide the button labels (a fully qualified class name).
 	 */
 	public void
 	setButtonsBundle(String baseName) {
+		buttonLabels = resolveAssignment(baseName);
 		buttonsBundle = baseName;
-		
-		if(buttonsBundle == null) buttonLabels = null;
-		else buttonLabels = getBundle(buttonsBundle, getCurrentLocale());
 	}
 	
 	/**
 	 * Sets the resource bundle that will provide the common labels.
+	 * Passing {@code null} clears the category. If lookup throws, the
+	 * previous name and bundle (if any) remain unchanged.
 	 * @param baseName The base name of the resource bundle that will
 	 * provide the common labels (a fully qualified class name).
 	 */
 	public void
 	setLabelsBundle(String baseName) {
+		labels = resolveAssignment(baseName);
 		labelsBundle = baseName;
-		
-		if(labelsBundle == null) labels = null;
-		else labels = getBundle(labelsBundle, getCurrentLocale());
 	}
 	
 	/**
 	 * Sets the resource bundle that will provide the menu labels.
+	 * Passing {@code null} clears the category. If lookup throws, the
+	 * previous name and bundle (if any) remain unchanged.
 	 * @param baseName The base name of the resource bundle that will
 	 * provide the menu labels (a fully qualified class name).
 	 */
 	public void
 	setMenusBundle(String baseName) {
+		menuLabels = resolveAssignment(baseName);
 		menusBundle = baseName;
-		
-		if(menusBundle == null) menuLabels = null;
-		else menuLabels = getBundle(menusBundle, getCurrentLocale());
 	}
 	
 	/**
 	 * Sets the resource bundle that will provide the error messages.
+	 * Passing {@code null} clears the category. If lookup throws, the
+	 * previous name and bundle (if any) remain unchanged.
 	 * @param baseName The base name of the resource bundle that will
 	 * provide the error messages (a fully qualified class name).
 	 */
 	public void
 	setErrorsBundle(String baseName) {
+		errors = resolveAssignment(baseName);
 		errorsBundle = baseName;
-		
-		if(errorsBundle == null) errors = null;
-		else errors = getBundle(errorsBundle, getCurrentLocale());
 	}
 	
 	/**
 	 * Sets the resource bundle that will provide the common messages.
+	 * Passing {@code null} clears the category. If lookup throws, the
+	 * previous name and bundle (if any) remain unchanged.
 	 * @param baseName The base name of the resource bundle that will
 	 * provide the common messages (a fully qualified class name).
 	 */
 	public void
 	setMessagesBundle(String baseName) {
+		messages = resolveAssignment(baseName);
 		messagesBundle = baseName;
-		
-		if(messagesBundle == null) messages = null;
-		else messages = getBundle(messagesBundle, getCurrentLocale());
 	}
 	
 	/**
 	 * Sets the resource bundle that will provide the log messages.
+	 * Passing {@code null} clears the category. If lookup throws, the
+	 * previous name and bundle (if any) remain unchanged.
 	 * @param baseName The base name of the resource bundle that will
 	 * provide the log messages (a fully qualified class name).
 	 */
 	public void
 	setLogsBundle(String baseName) {
+		logMessages = resolveAssignment(baseName);
 		logsBundle = baseName;
-		
-		if(logsBundle == null) logMessages = null;
-		else logMessages = getBundle(logsBundle, getCurrentLocale());
 	}
 	
 	/**

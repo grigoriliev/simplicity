@@ -9,6 +9,7 @@ import java.util.ResourceBundle;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -157,12 +158,7 @@ public class I18nTest {
 			calls.add(name);
 			return bundle(name + ":" + locale);
 		});
-		custom.setButtonsBundle("buttons");
-		custom.setLabelsBundle("labels");
-		custom.setMenusBundle("menus");
-		custom.setErrorsBundle("errors");
-		custom.setMessagesBundle("messages");
-		custom.setLogsBundle("logs");
+		configureSources(custom);
 		assertSources(custom, "en_US");
 		custom.setCurrentLocale("de", "DE");
 		assertSources(custom, "de_DE");
@@ -198,5 +194,95 @@ public class I18nTest {
 		custom.setLabelsBundle("present");
 		assertSame(failure, assertThrows(MissingResourceException.class,
 			() -> custom.setCurrentLocale("de", "DE")));
+	}
+
+	private static void configureSources(I18n custom) {
+		custom.setButtonsBundle("buttons");
+		custom.setLabelsBundle("labels");
+		custom.setMenusBundle("menus");
+		custom.setErrorsBundle("errors");
+		custom.setMessagesBundle("messages");
+		custom.setLogsBundle("logs");
+	}
+
+	@Test
+	public void failedRefreshPreservesAllSourcesAndFormattingUntilRetry() {
+		List<String> calls = new ArrayList<>();
+		IllegalStateException failure = new IllegalStateException();
+		I18n custom = new I18n((name, locale) -> {
+			if(locale.equals(Locale.GERMANY)) {
+				calls.add(name);
+				if(name.equals("logs") && calls.size() == 6) throw failure;
+			}
+			return bundle(name + ":" + locale);
+		});
+		configureSources(custom);
+		assertSame(failure, assertThrows(IllegalStateException.class,
+			() -> custom.setCurrentLocale("de", "DE")));
+		assertEquals(List.of("buttons", "labels", "menus", "errors", "messages", "logs"), calls);
+		assertAll(
+			() -> assertEquals(Locale.US, custom.getCurrentLocale()),
+			() -> assertSources(custom, "en_US"),
+			() -> assertEquals("Total 1.5", custom.getMessage("amount", 1.5))
+		);
+
+		custom.setCurrentLocale("de", "DE");
+		assertEquals(Locale.GERMANY, custom.getCurrentLocale());
+		assertSources(custom, "de_DE");
+		assertEquals("Total 1,5", custom.getMessage("amount", 1.5));
+	}
+
+	@Test
+	public void overrideSeesCommittedLocaleDuringRefresh() {
+		I18n custom = new I18n() {
+			@Override
+			protected ResourceBundle getBundle(String name, Locale locale) {
+				return bundle(getCurrentLocale() + " to " + locale);
+			}
+		};
+		custom.setLabelsBundle("labels");
+		custom.setCurrentLocale("de", "DE");
+		assertEquals("en_US to de_DE", custom.getLabel("key"));
+		assertEquals(Locale.GERMANY, custom.getCurrentLocale());
+	}
+
+	@Test
+	public void failedReplacementsKeepOriginalNamesAndBundles() {
+		IllegalStateException failure = new IllegalStateException();
+		I18n custom = new I18n((name, locale) -> {
+			if(name.equals("bad")) throw failure;
+			return bundle(name + ":" + locale);
+		});
+		configureSources(custom);
+		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setButtonsBundle("bad")));
+		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setLabelsBundle("bad")));
+		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setMenusBundle("bad")));
+		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setErrorsBundle("bad")));
+		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setMessagesBundle("bad")));
+		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setLogsBundle("bad")));
+		assertSources(custom, "en_US");
+		custom.setCurrentLocale("de", "DE");
+		assertSources(custom, "de_DE");
+	}
+
+	@Test
+	public void failedFirstAssignmentLeavesLabelsUnconfigured() {
+		for(int failAt : List.of(1, 2)) {
+			List<String> calls = new ArrayList<>();
+			IllegalStateException failure = new IllegalStateException();
+			I18n custom = new I18n((name, locale) -> {
+				calls.add(name);
+				if(calls.size() == failAt) throw failure;
+				return bundle(name + ":" + locale);
+			});
+			assertSame(failure, assertThrows(IllegalStateException.class,
+				() -> custom.setLabelsBundle("bad")));
+			assertEquals(Locale.US, custom.getCurrentLocale());
+			assertThrows(NullPointerException.class, () -> custom.getLabel("key"));
+			custom.setCurrentLocale("de", "DE");
+			assertEquals(failAt, calls.size());
+			custom.setLabelsBundle("labels");
+			assertEquals("labels:de_DE", custom.getLabel("key"));
+		}
 	}
 }

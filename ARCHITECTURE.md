@@ -29,11 +29,14 @@ platform-specific runtime setup appears in the implementation.
 
 **VERIFIED** — In [I18n](src/main/java/eu/ideya/simplicity/I18n.java),
 the caller owns a mutable instance. Each of six categories stores a base
-name and a resolved bundle. A non-null bundle setter resolves immediately.
+name and a resolved bundle. A non-null assignment resolves immediately
+and stores the name and bundle only on success. Failed replacement leaves
+the previous name available for refresh. Failed initial assignment leaves
+the category unconfigured. Passing null clears both fields without lookup.
 The first locale read selects en_US through the same setter used for
-explicit changes. Configuring a bundle before that first read can therefore
-invoke the protected lookup twice. Subclasses can override
-`getBundle(String, Locale)`. The hook delegates to a final
+explicit changes. Configuring a bundle before that first read retains
+two protected lookups for compatibility. Only the second result is stored.
+Subclasses can override `getBundle(String, Locale)`. The hook delegates to a final
 per-instance BiFunction. Public construction keeps the caller-sensitive
 ResourceBundle lookup in Simplicity, including JVM default locale fallback.
 The protected constructor lets subclasses supply ResourceBundle::getBundle
@@ -86,13 +89,15 @@ Recheck with `git log --all --stat` and `git show 0f0570d`.
 
 ## Constraints and open questions
 
-- **VERIFIED, high impact** — Locale changes assign the new locale before
-  reloading categories in sequence. A failed lookup can leave mixed
-  translations. A failed bundle setter can retain an earlier bundle under
-  a newly stored name. Fields are unsynchronized. Avoid concurrent mutation.
-  These observations are hazards, not promised failure recovery behavior.
+- **VERIFIED, locale refresh** — Each lookup receives the requested locale.
+  The getter still reports the previous locale during refresh. Only after
+  every lookup succeeds does I18n commit the locale and all six bundles.
+  Lookup exceptions propagate unchanged. The guarantee covers single-threaded
+  use without reentrant writes and excludes resolver side effects.
+  Fields are unsynchronized. Avoid concurrent mutation.
 - **VERIFIED, coverage** — [I18nTest](src/test/java/eu/ideya/simplicity/I18nTest.java)
-  covers the eight localized text scenarios. [StreamUtilsTest](src/test/java/eu/ideya/simplicity/util/StreamUtilsTest.java)
+  covers localized text scenarios including failed switches and assignments.
+  [StreamUtilsTest](src/test/java/eu/ideya/simplicity/util/StreamUtilsTest.java)
   covers the eight [iterator streaming scenarios](openspec/specs/iterator-streaming/spec.md).
   Additional tests cover subclass dispatch and resolver behavior. There is
   no CI, coverage gate or static analysis configuration.
@@ -104,6 +109,6 @@ Recheck with `git log --all --stat` and `git show 0f0570d`.
   endpoints. Default lifecycle plugin versions depend on Maven. Reproducible
   output and remote publication have not been established.
 - **UNKNOWN** — Which JDKs are supported in production and CI? Do downstream
-  subclasses rely on lookup order or reflective access? Should failures
-  preserve previous state? What release channel and compatibility or semantic
-  versioning policy apply? The unchanged snapshot version cannot answer these.
+  subclasses rely on lookup order or reflective access? What release
+  channel and compatibility or semantic versioning policy apply?
+  The unchanged snapshot version cannot answer these.

@@ -65,6 +65,11 @@ To name the owner explicitly, replace the super call with
 `super((name, locale) -> ResourceBundle.getBundle(name, locale, ApplicationText.class.getModule()));`
 
 Existing overrides of `getBundle(String, Locale)` still take precedence.
+During a locale switch, use the override's `locale` argument for lookup.
+`getCurrentLocale()` returns the previous locale until all lookups succeed.
+If a lookup throws, the previous translations and formatting remain in use.
+You can retry the switch after fixing the lookup failure.
+
 Replace a simple local override with the constructor call or retain a custom
 override and delegate selected names to `super.getBundle`. For several
 owners, route names to lookup operations provided by each owner. A callback
