@@ -34,8 +34,9 @@ public final class Text extends I18n {
 			case "lambda":
 				return new I18n((name, locale) -> ResourceBundle.getBundle(name, locale)) {};
 			case "module":
-				return new I18n((name, locale) ->
-					ResourceBundle.getBundle(name, locale, Text.class.getModule())) {};
+				return new I18n(
+					(name, locale) -> ResourceBundle.getBundle(name, locale, Text.class.getModule())
+				) {};
 			default:
 				throw new AssertionError(mode);
 		}

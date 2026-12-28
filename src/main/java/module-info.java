@@ -1,4 +1,4 @@
 open module eu.ideya.simplicity {
 	exports eu.ideya.simplicity;
-    exports eu.ideya.simplicity.util;
+	exports eu.ideya.simplicity.util;
 }

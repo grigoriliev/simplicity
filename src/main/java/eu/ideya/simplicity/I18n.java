@@ -34,22 +34,21 @@ import java.util.function.BiFunction;
 public class I18n {
 	private final BiFunction<String, Locale, ResourceBundle> bundleResolver;
 	private Locale currentLocale = null;
-	
+
 	private ResourceBundle buttonLabels;	// buttons labels
 	private ResourceBundle errors;		// errors
 	private ResourceBundle labels;		// labels
 	private ResourceBundle logMessages;	// log messages
 	private ResourceBundle menuLabels;	// menu labels
 	private ResourceBundle messages;	// messages
-	
+
 	private String buttonsBundle;
 	private String errorsBundle;
 	private String labelsBundle;
 	private String logsBundle;
 	private String menusBundle;
 	private String messagesBundle;
-	
-	
+
 	/** Uses standard resource bundle lookup from the Simplicity module. */
 	public
 	I18n() {
@@ -80,7 +79,7 @@ public class I18n {
 	protected ResourceBundle getBundle(String baseName, Locale locale) {
 		return bundleResolver.apply(baseName, locale);
 	}
-	
+
 	/**
 	 * Sets the current locale using the specified language and country.
 	 * If a bundle lookup throws, the previous locale and all bundles
@@ -111,7 +110,7 @@ public class I18n {
 	resolve(String baseName, Locale locale) {
 		return baseName == null ? null : getBundle(baseName, locale);
 	}
-	
+
 	/**
 	 * Gets the current locale.
 	 * @return The current locale.
@@ -121,7 +120,7 @@ public class I18n {
 		if(currentLocale == null) setCurrentLocale("en", "US");
 		return currentLocale;
 	}
-	
+
 	private ResourceBundle
 	resolveAssignment(String baseName) {
 		if(baseName == null) return null;
@@ -145,7 +144,7 @@ public class I18n {
 		buttonLabels = resolveAssignment(baseName);
 		buttonsBundle = baseName;
 	}
-	
+
 	/**
 	 * Sets the resource bundle that will provide the common labels.
 	 * Passing {@code null} clears the category. If lookup throws, the
@@ -158,7 +157,7 @@ public class I18n {
 		labels = resolveAssignment(baseName);
 		labelsBundle = baseName;
 	}
-	
+
 	/**
 	 * Sets the resource bundle that will provide the menu labels.
 	 * Passing {@code null} clears the category. If lookup throws, the
@@ -171,7 +170,7 @@ public class I18n {
 		menuLabels = resolveAssignment(baseName);
 		menusBundle = baseName;
 	}
-	
+
 	/**
 	 * Sets the resource bundle that will provide the error messages.
 	 * Passing {@code null} clears the category. If lookup throws, the
@@ -184,7 +183,7 @@ public class I18n {
 		errors = resolveAssignment(baseName);
 		errorsBundle = baseName;
 	}
-	
+
 	/**
 	 * Sets the resource bundle that will provide the common messages.
 	 * Passing {@code null} clears the category. If lookup throws, the
@@ -197,7 +196,7 @@ public class I18n {
 		messages = resolveAssignment(baseName);
 		messagesBundle = baseName;
 	}
-	
+
 	/**
 	 * Sets the resource bundle that will provide the log messages.
 	 * Passing {@code null} clears the category. If lookup throws, the
@@ -210,7 +209,7 @@ public class I18n {
 		logMessages = resolveAssignment(baseName);
 		logsBundle = baseName;
 	}
-	
+
 	/**
 	 * Gets a string for the given key from the specified resource bundle.
 	 * @param key The key for the desired string.
@@ -221,7 +220,7 @@ public class I18n {
 	getString(String key, ResourceBundle rb) {
 		return rb.getString(key);
 	}
-	
+
 	/**
 	 * Gets a string for the given pattern and arguments from the specified resource bundle.
 	 * @param pattern The pattern for the desired string.
@@ -246,7 +245,7 @@ public class I18n {
 	getButtonLabel(String key) {
 		return getString(key, buttonLabels);
 	}
-	
+
 	/**
 	 * Formats a button label using the specified pattern and arguments.
 	 * @param pattern The pattern for the desired button label.
@@ -257,7 +256,7 @@ public class I18n {
 	getButtonLabel(String pattern, Object... arguments) {
 		return getString(pattern, buttonLabels, arguments);
 	}
-	
+
 	/**
 	 * Gets an error message for the given key.
 	 * @param key The key for the desired error message.
@@ -267,7 +266,7 @@ public class I18n {
 	getError(String key) {
 		return getString(key, errors);
 	}
-	
+
 	/**
 	 * Formats an error message using the specified pattern and arguments.
 	 * @param pattern The pattern for the desired error message.
@@ -288,7 +287,7 @@ public class I18n {
 	getLabel(String key) {
 		return getString(key, labels);
 	}
-	
+
 	/**
 	 * Formats a label using the specified pattern and arguments.
 	 * @param pattern The pattern for the desired label.
@@ -299,7 +298,7 @@ public class I18n {
 	getLabel(String pattern, Object... arguments) {
 		return getString(pattern, labels, arguments);
 	}
-	
+
 	/**
 	 * Gets a log message for the given key.
 	 * @param key The key for the desired log message.
@@ -309,7 +308,7 @@ public class I18n {
 	getLogMessage(String key) {
 		return getString(key, logMessages);
 	}
-	
+
 	/**
 	 * Formats a log message using the specified pattern and arguments.
 	 * @param pattern The pattern for the desired log message.
@@ -320,7 +319,7 @@ public class I18n {
 	getLogMessage(String pattern, Object... arguments) {
 		return getString(pattern, logMessages, arguments);
 	}
-	
+
 	/**
 	 * Gets a menu label for the given key.
 	 * @param key The key for the desired menu label.
@@ -330,7 +329,7 @@ public class I18n {
 	getMenuLabel(String key) {
 		return getString(key, menuLabels);
 	}
-	
+
 	/**
 	 * Formats a menu label using the specified pattern and arguments.
 	 * @param pattern The pattern for the desired menu label.
@@ -341,7 +340,7 @@ public class I18n {
 	getMenuLabel(String pattern, Object... arguments) {
 		return getString(pattern, menuLabels, arguments);
 	}
-	
+
 	/**
 	 * Gets a message for the given key.
 	 * @param key The key for the desired message.
@@ -351,7 +350,7 @@ public class I18n {
 	getMessage(String key) {
 		return getString(key, messages);
 	}
-	
+
 	/**
 	 * Formats a message using the specified pattern and arguments.
 	 * @param pattern The pattern for the desired message.

@@ -1,18 +1,17 @@
 package eu.ideya.simplicity;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListResourceBundle;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
-
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class I18nTest {
 	private final I18n text = new I18n();
@@ -109,13 +108,31 @@ public class I18nTest {
 		recording.setMenusBundle("menus");
 		recording.setLabelsBundle("labels");
 		recording.setButtonsBundle("buttons");
-		assertEquals(List.of("logs:de_DE", "messages:de_DE", "errors:de_DE",
-			"menus:de_DE", "labels:de_DE", "buttons:de_DE"), recording.calls);
+		assertEquals(
+			List.of(
+				"logs:de_DE",
+				"messages:de_DE",
+				"errors:de_DE",
+				"menus:de_DE",
+				"labels:de_DE",
+				"buttons:de_DE"
+			),
+			recording.calls
+		);
 
 		recording.calls.clear();
 		recording.setCurrentLocale("en", "US");
-		assertEquals(List.of("buttons:en_US", "labels:en_US", "menus:en_US",
-			"errors:en_US", "messages:en_US", "logs:en_US"), recording.calls);
+		assertEquals(
+			List.of(
+				"buttons:en_US",
+				"labels:en_US",
+				"menus:en_US",
+				"errors:en_US",
+				"messages:en_US",
+				"logs:en_US"
+			),
+			recording.calls
+		);
 	}
 
 	@Test
@@ -189,11 +206,15 @@ public class I18nTest {
 			if(name.equals("missing") || locale.equals(Locale.GERMANY)) throw failure;
 			return bundle(name);
 		});
-		assertSame(failure, assertThrows(MissingResourceException.class,
-			() -> custom.setLabelsBundle("missing")));
+		assertSame(
+			failure,
+			assertThrows(MissingResourceException.class, () -> custom.setLabelsBundle("missing"))
+		);
 		custom.setLabelsBundle("present");
-		assertSame(failure, assertThrows(MissingResourceException.class,
-			() -> custom.setCurrentLocale("de", "DE")));
+		assertSame(
+			failure,
+			assertThrows(MissingResourceException.class, () -> custom.setCurrentLocale("de", "DE"))
+		);
 	}
 
 	private static void configureSources(I18n custom) {
@@ -217,8 +238,10 @@ public class I18nTest {
 			return bundle(name + ":" + locale);
 		});
 		configureSources(custom);
-		assertSame(failure, assertThrows(IllegalStateException.class,
-			() -> custom.setCurrentLocale("de", "DE")));
+		assertSame(
+			failure,
+			assertThrows(IllegalStateException.class, () -> custom.setCurrentLocale("de", "DE"))
+		);
 		assertEquals(List.of("buttons", "labels", "menus", "errors", "messages", "logs"), calls);
 		assertAll(
 			() -> assertEquals(Locale.US, custom.getCurrentLocale()),
@@ -254,12 +277,25 @@ public class I18nTest {
 			return bundle(name + ":" + locale);
 		});
 		configureSources(custom);
-		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setButtonsBundle("bad")));
-		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setLabelsBundle("bad")));
-		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setMenusBundle("bad")));
-		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setErrorsBundle("bad")));
-		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setMessagesBundle("bad")));
-		assertSame(failure, assertThrows(IllegalStateException.class, () -> custom.setLogsBundle("bad")));
+		assertSame(
+			failure, assertThrows(IllegalStateException.class, () -> custom.setButtonsBundle("bad"))
+		);
+		assertSame(
+			failure, assertThrows(IllegalStateException.class, () -> custom.setLabelsBundle("bad"))
+		);
+		assertSame(
+			failure, assertThrows(IllegalStateException.class, () -> custom.setMenusBundle("bad"))
+		);
+		assertSame(
+			failure, assertThrows(IllegalStateException.class, () -> custom.setErrorsBundle("bad"))
+		);
+		assertSame(
+			failure,
+			assertThrows(IllegalStateException.class, () -> custom.setMessagesBundle("bad"))
+		);
+		assertSame(
+			failure, assertThrows(IllegalStateException.class, () -> custom.setLogsBundle("bad"))
+		);
 		assertSources(custom, "en_US");
 		custom.setCurrentLocale("de", "DE");
 		assertSources(custom, "de_DE");
@@ -275,8 +311,10 @@ public class I18nTest {
 				if(calls.size() == failAt) throw failure;
 				return bundle(name + ":" + locale);
 			});
-			assertSame(failure, assertThrows(IllegalStateException.class,
-				() -> custom.setLabelsBundle("bad")));
+			assertSame(
+				failure,
+				assertThrows(IllegalStateException.class, () -> custom.setLabelsBundle("bad"))
+			);
 			assertEquals(Locale.US, custom.getCurrentLocale());
 			assertThrows(NullPointerException.class, () -> custom.getLabel("key"));
 			custom.setCurrentLocale("de", "DE");
