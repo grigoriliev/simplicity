@@ -25,6 +25,10 @@ Both [localized text](openspec/specs/localized-text/spec.md) and
 [iterator streaming](openspec/specs/iterator-streaming/spec.md) have baselines.
 Keep their regression tests aligned with the scenarios.
 
+## Code style
+
+Read and follow [JAVA_STYLE.md](JAVA_STYLE.md) when writing or editing Java code.
+
 ## Commit messages
 
 Follow the [Conventional Commits guidance](README.md#commit-messages) for
